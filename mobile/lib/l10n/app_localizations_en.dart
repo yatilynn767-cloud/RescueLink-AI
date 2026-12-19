@@ -30,7 +30,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sendSos => 'Request help';
 
   @override
-  String get sosHelp => 'Tap to save and send a help request.';
+  String get sosHelp => 'Tap to save and send SOS';
 
   @override
   String get testBuild => 'Pilot test • Use sample incidents only';
@@ -79,9 +79,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get locationUpdate => 'Update location';
-
-  @override
-  String get locationHelp => 'Accuracy and time are included with the request.';
 
   @override
   String get accuracy => 'Accuracy';
@@ -163,11 +160,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ackAction => 'Acknowledge SOS';
 
   @override
-  String get teamSetup => 'Connect a test rescue team';
+  String get teamSetup => 'Add rescue team key';
 
   @override
-  String get teamSetupHelp =>
-      'Requests are saved until a test team key is added.';
+  String get teamSetupHelp => 'No team key — SOS will be saved on this phone.';
 
   @override
   String get teamTrusted => 'Test rescue team configured';

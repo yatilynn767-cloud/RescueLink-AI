@@ -27,10 +27,10 @@ class AppLocalizationsMy extends AppLocalizations {
   String get sos => 'SOS';
 
   @override
-  String get sendSos => 'အကူအညီ တောင်းရန်';
+  String get sendSos => 'အကူအညီတောင်းရန်';
 
   @override
-  String get sosHelp => 'နှိပ်၍ အကူအညီတောင်းခံမှုကို သိမ်းဆည်းပြီး ပို့ပါ။';
+  String get sosHelp => 'နှိပ်၍ SOS ကို သိမ်းပြီး ပို့ပါ။';
 
   @override
   String get testBuild => 'စမ်းသပ်ဗားရှင်း • စမ်းသပ်မှုအတွက်သာ အသုံးပြုပါ။';
@@ -67,7 +67,7 @@ class AppLocalizationsMy extends AppLocalizations {
   String get forwardQueue => 'ဆင့်ပို့ရန် သိမ်းထားသော စာများ';
 
   @override
-  String get locationUnavailable => 'တည်နေရာ မသိရှိရပါ';
+  String get locationUnavailable => 'တည်နေရာ မရရှိပါ';
 
   @override
   String get location => 'တည်နေရာ';
@@ -79,11 +79,7 @@ class AppLocalizationsMy extends AppLocalizations {
   String get locationSaved => 'နောက်ဆုံးသိရှိထားသော တည်နေရာ';
 
   @override
-  String get locationUpdate => 'တည်နေရာ ရယူရန်';
-
-  @override
-  String get locationHelp =>
-      'တိကျမှုနှင့် ရယူချိန်ကို တောင်းဆိုမှုတွင် ထည့်ပေးမည်။';
+  String get locationUpdate => 'တည်နေရာအသစ် ရယူရန်';
 
   @override
   String get accuracy => 'တိကျမှု';
@@ -92,7 +88,7 @@ class AppLocalizationsMy extends AppLocalizations {
   String get meters => 'မီတာ';
 
   @override
-  String get requestHistory => 'ကျွန်ုပ်၏ SOS တောင်းဆိုမှုများ';
+  String get requestHistory => 'ကျွန်ုပ်၏ SOS များ';
 
   @override
   String get emptyHistory => 'တောင်းဆိုမှု မရှိသေးပါ။';
@@ -102,22 +98,22 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get savedPending =>
-      'သိမ်းထားပြီး ဆက်သွယ်မည့် လမ်းကြောင်းကို စောင့်နေသည်';
+      'သိမ်းပြီးပါပြီ။ ပို့နိုင်မည့် လမ်းကြောင်းကို စောင့်နေသည်။';
 
   @override
   String get pending => 'စောင့်ဆိုင်းနေဆဲ';
 
   @override
-  String get relayed => 'ဆင့်ပို့ရန် လက်ခံထားသည်';
+  String get relayed => 'ဆင့်ပို့ရန် ဖုန်းတစ်လုံးက သိမ်းထားသည်';
 
   @override
-  String get delivered => 'ကယ်ဆယ်ရေးအဖွဲ့ လက်ခံသိမ်းထားသည်';
+  String get delivered => 'ကယ်ဆယ်ရေးအဖွဲ့ထံ ရောက်ရှိပြီး';
 
   @override
-  String get acknowledged => 'ကယ်ဆယ်ရေးအဖွဲ့ အတည်ပြုလက်ခံပြီး';
+  String get acknowledged => 'ကယ်ဆယ်ရေးအဖွဲ့က အတည်ပြုပြီး';
 
   @override
-  String get onTheWay => 'ကယ်ဆယ်ရန် လာနေပါပြီ';
+  String get onTheWay => 'ကယ်ဆယ်ရေးအဖွဲ့ လာနေပါပြီ';
 
   @override
   String get rescued => 'ကယ်ဆယ်ပြီးပါပြီ';
@@ -126,10 +122,10 @@ class AppLocalizationsMy extends AppLocalizations {
   String get responding => 'တုံ့ပြန်နေသည်';
 
   @override
-  String get onTheWayAction => 'လာနေကြောင်း အကြောင်းကြားရန်';
+  String get onTheWayAction => 'လာနေပြီဟု အသိပေးရန်';
 
   @override
-  String get rescuedAction => 'ကယ်ဆယ်ပြီးကြောင်း သတ်မှတ်ရန်';
+  String get rescuedAction => 'ကယ်ဆယ်ပြီးဟု သတ်မှတ်ရန်';
 
   @override
   String get rescuedConfirm =>
@@ -154,7 +150,7 @@ class AppLocalizationsMy extends AppLocalizations {
   String get incident => 'SOS တောင်းဆိုမှု';
 
   @override
-  String get rescueInbox => 'ရောက်ရှိလာသော SOS များ';
+  String get rescueInbox => 'ရရှိထားသော SOS များ';
 
   @override
   String get newRequests => 'တောင်းဆိုမှုအသစ်များ';
@@ -163,14 +159,14 @@ class AppLocalizationsMy extends AppLocalizations {
   String get emptyInbox => 'SOS မရရှိသေးပါ။';
 
   @override
-  String get ackAction => 'SOS ကို အတည်ပြုလက်ခံရန်';
+  String get ackAction => 'SOS ကို လက်ခံကြောင်း အတည်ပြုရန်';
 
   @override
-  String get teamSetup => 'စမ်းသပ်ကယ်ဆယ်ရေးအဖွဲ့ကို ချိတ်ဆက်ရန်';
+  String get teamSetup => 'ကယ်ဆယ်ရေးအဖွဲ့သော့ ထည့်ရန်';
 
   @override
   String get teamSetupHelp =>
-      'စမ်းသပ်အဖွဲ့၏ သော့ချက် ထည့်သွင်းသည်အထိ တောင်းဆိုမှုများကို သိမ်းထားမည်။';
+      'အဖွဲ့သော့ မရှိသေးပါ။ SOS ကို ဤဖုန်းတွင် သိမ်းထားမည်။';
 
   @override
   String get teamTrusted => 'စမ်းသပ်ကယ်ဆယ်ရေးအဖွဲ့ သတ်မှတ်ပြီး';
@@ -224,7 +220,7 @@ class AppLocalizationsMy extends AppLocalizations {
   String get pasteTeam => 'ကယ်ဆယ်ရေးအဖွဲ့ သော့ချက် ကူးထည့်ရန်';
 
   @override
-  String get saveTeam => 'အဖွဲ့ သော့ချက် သိမ်းရန်';
+  String get saveTeam => 'ကယ်ဆယ်ရေးအဖွဲ့ သော့ချက်သိမ်းရန်';
 
   @override
   String get teamHint => 'ကယ်ဆယ်ရေးဖုန်းမှ မျှဝေထားသော သော့ချက်ကို ကူးထည့်ပါ။';
@@ -236,7 +232,7 @@ class AppLocalizationsMy extends AppLocalizations {
   String get invalidTeam => 'အဖွဲ့ သော့ချက် မမှန်ကန်ပါ။';
 
   @override
-  String get error => 'အဆင်မပြေပါ။ ထပ်မံကြိုးစားပါ။';
+  String get error => 'လုပ်ဆောင်မှု မအောင်မြင်ပါ။ ထပ်ကြိုးစားပါ။';
 
   @override
   String get diagnostics => 'ချိတ်ဆက်မှု အချက်အလက်များ';
@@ -245,7 +241,7 @@ class AppLocalizationsMy extends AppLocalizations {
   String get copyLog => 'ချိတ်ဆက်မှုမှတ်တမ်း ကူးယူရန်';
 
   @override
-  String get none => 'မရှိပါ';
+  String get none => 'မရှိ';
 
   @override
   String get locationDenied => 'တည်နေရာ ခွင့်ပြုချက် မရပါ။ SOS ပို့နိုင်ပါသည်။';
@@ -255,7 +251,7 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get locationFailed =>
-      'တည်နေရာအသစ် မရပါ။ နောက်ဆုံး သိမ်းထားသည့် တည်နေရာကို ဆက်ထားမည်။';
+      'တည်နေရာအသစ် မရပါ။ နောက်ဆုံးသိမ်းထားသော တည်နေရာကို အသုံးပြုမည်။';
 
   @override
   String get staleLocation =>
@@ -275,7 +271,7 @@ class AppLocalizationsMy extends AppLocalizations {
   String get reload => 'ထပ်ကြိုးစားရန်';
 
   @override
-  String get copyCoords => 'ကိုဩဒီနိတ် ကူးယူရန်';
+  String get copyCoords => 'တည်နေရာကိုဩဒီနိတ် ကူးယူရန်';
 
   @override
   String get radioMode => 'ချိတ်ဆက်မှု ပုံစံ';
@@ -290,7 +286,7 @@ class AppLocalizationsMy extends AppLocalizations {
   String get noTeam => 'စမ်းသပ်အဖွဲ့ မရွေးချယ်ရသေးပါ';
 
   @override
-  String get readyNoGps => 'တည်နေရာ မပါဘဲ SOS ပို့နိုင်ပါသည်';
+  String get readyNoGps => 'တည်နေရာမပါလည်း SOS ပို့နိုင်ပါသည်';
 
   @override
   String get helpFooter =>

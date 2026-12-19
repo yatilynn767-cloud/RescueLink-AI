@@ -140,7 +140,7 @@ abstract class AppLocalizations {
   /// No description provided for @sosHelp.
   ///
   /// In en, this message translates to:
-  /// **'Tap to save and send a help request.'**
+  /// **'Tap to save and send SOS'**
   String get sosHelp;
 
   /// No description provided for @testBuild.
@@ -238,12 +238,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update location'**
   String get locationUpdate;
-
-  /// No description provided for @locationHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Accuracy and time are included with the request.'**
-  String get locationHelp;
 
   /// No description provided for @accuracy.
   ///
@@ -404,13 +398,13 @@ abstract class AppLocalizations {
   /// No description provided for @teamSetup.
   ///
   /// In en, this message translates to:
-  /// **'Connect a test rescue team'**
+  /// **'Add rescue team key'**
   String get teamSetup;
 
   /// No description provided for @teamSetupHelp.
   ///
   /// In en, this message translates to:
-  /// **'Requests are saved until a test team key is added.'**
+  /// **'No team key — SOS will be saved on this phone.'**
   String get teamSetupHelp;
 
   /// No description provided for @teamTrusted.

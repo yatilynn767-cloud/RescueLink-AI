@@ -27,10 +27,32 @@ ThemeData appTheme(bool burmese) {
     colorScheme: ColorScheme.fromSeed(seedColor: green),
     scaffoldBackgroundColor: background,
   );
-  final text = base.textTheme.apply(
-    fontSizeFactor: burmese ? 1.08 : 1.0,
-    bodyColor: navy,
-    displayColor: navy,
+  final coloredText = base.textTheme.apply(bodyColor: navy, displayColor: navy);
+  // Some Material text styles inherit their font size. Scale explicit sizes
+  // only so Burmese typography works with both inherited and concrete styles.
+  TextStyle? scaled(TextStyle? style) {
+    final size = style?.fontSize;
+    return burmese && size != null
+        ? style!.copyWith(fontSize: size * 1.08)
+        : style;
+  }
+
+  final text = coloredText.copyWith(
+    displayLarge: scaled(coloredText.displayLarge),
+    displayMedium: scaled(coloredText.displayMedium),
+    displaySmall: scaled(coloredText.displaySmall),
+    headlineLarge: scaled(coloredText.headlineLarge),
+    headlineMedium: scaled(coloredText.headlineMedium),
+    headlineSmall: scaled(coloredText.headlineSmall),
+    titleLarge: scaled(coloredText.titleLarge),
+    titleMedium: scaled(coloredText.titleMedium),
+    titleSmall: scaled(coloredText.titleSmall),
+    bodyLarge: scaled(coloredText.bodyLarge),
+    bodyMedium: scaled(coloredText.bodyMedium),
+    bodySmall: scaled(coloredText.bodySmall),
+    labelLarge: scaled(coloredText.labelLarge),
+    labelMedium: scaled(coloredText.labelMedium),
+    labelSmall: scaled(coloredText.labelSmall),
   );
   final height = burmese ? 1.55 : 1.32;
   return base.copyWith(
@@ -324,8 +346,8 @@ class _RescueHomeState extends State<RescueHome> {
           ),
         ],
       ]),
-      _relayCard(s),
       _locationCard(s),
+      _relayCard(s),
       const SizedBox(height: 8),
       _heading(s.requestHistory),
       if (requests.isEmpty) _empty(Icons.history, s.emptyHistory),
@@ -462,7 +484,7 @@ class _RescueHomeState extends State<RescueHome> {
     if (c.fix == null)
       Text(c.locationDenied ? s.locationDenied : s.locationNone)
     else
-      _fixDetails(s, c.fix!),
+      _fixDetails(s, c.fix!, showCopy: false),
     if (c.locationFailed)
       Text(s.locationFailed, style: const TextStyle(color: muted)),
     if (c.locating) const LinearProgressIndicator(),
@@ -471,10 +493,13 @@ class _RescueHomeState extends State<RescueHome> {
       icon: const Icon(Icons.my_location),
       label: Text(c.locating ? s.locationWait : s.locationUpdate),
     ),
-    Text(s.locationHelp, style: const TextStyle(color: muted, fontSize: 12)),
   ]);
 
-  Widget _fixDetails(AppLocalizations s, LocationFix fix) {
+  Widget _fixDetails(
+    AppLocalizations s,
+    LocationFix fix, {
+    bool showCopy = true,
+  }) {
     final coordinates =
         '${fix.latitude.toStringAsFixed(5)}, ${fix.longitude.toStringAsFixed(5)}';
     return Column(
@@ -491,14 +516,15 @@ class _RescueHomeState extends State<RescueHome> {
             s.staleLocation,
             style: const TextStyle(color: Color(0xff875000)),
           ),
-        TextButton.icon(
-          onPressed: () => _action(
-            () => Clipboard.setData(ClipboardData(text: coordinates)),
-            s.copied,
+        if (showCopy)
+          TextButton.icon(
+            onPressed: () => _action(
+              () => Clipboard.setData(ClipboardData(text: coordinates)),
+              s.copied,
+            ),
+            icon: const Icon(Icons.copy_outlined, size: 16),
+            label: Text(s.copyCoords),
           ),
-          icon: const Icon(Icons.copy_outlined, size: 16),
-          label: Text(s.copyCoords),
-        ),
       ],
     );
   }
