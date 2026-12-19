@@ -1,17 +1,33 @@
+import os
+
 import pytest
 
 from app.core.config import get_settings
 
+
 # Run before importing application modules or collecting test modules.
 settings = get_settings()
+
+local_hosts = ("localhost", "127.0.0.1", "::1")
+
+is_local_test = settings.database_host in local_hosts
+
+is_docker_test = (
+    settings.database_host == "db"
+    and os.environ.get("RESCUELINK_DOCKER_TEST") == "1"
+    and os.path.isfile("/.dockerenv")
+)
+
 if (
     settings.app_env != "testing"
-    or settings.database_host not in ("localhost", "127.0.0.1", "::1")
     or settings.database_name != "rescuelink_test"
+    or not (is_local_test or is_docker_test)
 ):
     raise pytest.UsageError(
-        "Tests require APP_ENV=testing and local DATABASE_NAME=rescuelink_test"
+        "Tests require APP_ENV=testing, "
+        "DATABASE_NAME=rescuelink_test, and an approved test host"
     )
+
 
 from app.core.rate_limit import (
     login_limiter,

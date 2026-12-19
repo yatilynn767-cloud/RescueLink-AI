@@ -21,3 +21,4 @@ htmlcov/
 /backend/secrets/
 *.pem
 *.key
+!.env.docker.example
