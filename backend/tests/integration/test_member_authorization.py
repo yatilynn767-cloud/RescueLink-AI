@@ -1,4 +1,3 @@
-
 from uuid import uuid4
 
 import pytest
@@ -13,6 +12,7 @@ from app.db.session import SessionLocal
 from app.models.administration import (
     AdminUser,
     AuthSession,
+    AuditLog,
     TeamApplication,
     RescueTeam,
     TeamMember,
@@ -82,6 +82,13 @@ def member_account():
 
     finally:
         with SessionLocal() as db:
+            db.execute(
+                delete(AuditLog).where(
+                    AuditLog.actor_type == "member",
+                    AuditLog.actor_id == account["member_id"],
+                )
+            )
+
 
             db.execute(
                 delete(AuthSession).where(

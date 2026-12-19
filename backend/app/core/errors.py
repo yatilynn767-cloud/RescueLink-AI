@@ -1,4 +1,5 @@
 from fastapi import Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 
@@ -27,4 +28,15 @@ async def api_error_handler(
                 "message": exc.message,
             }
         },
+    )
+
+
+async def validation_error_handler(
+    request: Request, exc: RequestValidationError
+) -> JSONResponse:
+    # Never serialize exc.body, input, ctx, loc or custom error messages.
+    return JSONResponse(
+        status_code=422,
+        content={"detail": [{"type": "validation_error", "loc": [],
+                             "msg": "Invalid request data"}]},
     )
