@@ -1,0 +1,51 @@
+{
+  "fixture_version": 1,
+  "test_only": true,
+  "identity": {
+    "device_id": "e29edd497a8e82de10ebe3236bf26427fd40fb6f4bfbc5c5ddbf8a47250a1501",
+    "signing_public_key": "9t8DFGwFWdxpDXmNeVgYJoSanRmRPfQMZiTcJF8sXio",
+    "exchange_public_key": "Ea8shajjVVgXuNBkE53OzMujyAS0H8h0l-BjF_maXC0"
+  },
+  "enrollment": {
+    "challenge_id": "3f4d20c5-6866-4eae-a369-efee689db8fa",
+    "team_id": "ddbdd095-63cf-4e98-a621-0a866272b9b7",
+    "device_id": "e29edd497a8e82de10ebe3236bf26427fd40fb6f4bfbc5c5ddbf8a47250a1501",
+    "nonce": "Hm06CVq7p2wTABYxZKpsIHwKcQbrjPXuUTxHKg79OW0",
+    "server_x25519_public_key": "ruyIzbFlN94rK88QTkYWtgzD--8rbpxzplzXmUQEuHc",
+    "transcript": "rescuelink:device-enrollment:v1\n3f4d20c5-6866-4eae-a369-efee689db8fa\nddbdd095-63cf-4e98-a621-0a866272b9b7\ne29edd497a8e82de10ebe3236bf26427fd40fb6f4bfbc5c5ddbf8a47250a1501\nHm06CVq7p2wTABYxZKpsIHwKcQbrjPXuUTxHKg79OW0\nruyIzbFlN94rK88QTkYWtgzD--8rbpxzplzXmUQEuHc",
+    "signing_proof": "R53rTl4i6YXkPEqZaGhdNwtVEfvd5WAI6sGfniNY9Eh9KeGZe2j10nYtBVGa4nibQbKzVAoffOEG4vHukLoUCQ",
+    "exchange_proof": "gniwoUKE1PxEoXnaIxq1i27QWW31vaEvbTAJTtX1hrA",
+    "shared_secret": "cINFhxNijeEArXRv3jzB4L_18530_q2cgG-68uVr80Q",
+    "invalid_signing_proof": "Rp3rTl4i6YXkPEqZaGhdNwtVEfvd5WAI6sGfniNY9Eh9KeGZe2j10nYtBVGa4nibQbKzVAoffOEG4vHukLoUCQ",
+    "invalid_exchange_proof": "g3iwoUKE1PxEoXnaIxq1i27QWW31vaEvbTAJTtX1hrA"
+  },
+  "credential": {
+    "issuer_kid": "test-issuer-001",
+    "issuer_public_key": "K_R5srj7F4hUYvNUnTwXes3m1nVV5nSnqTi2dQsuTfg",
+    "credential_jws": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoidGVzdC1pc3N1ZXItMDAxIiwidHlwIjoicmVzY3VlbGluay1yZXNjdWUtY3JlZGVudGlhbCtqd3MifQ.eyJzY2hlbWFfdmVyc2lvbiI6MSwiaXNzdWVyIjoicmVzY3VlbGluay1hdXRob3JpdHkiLCJjcmVkZW50aWFsX2lkIjoiZDJhOTI3OWMtMjY0Zi00MmE3LTkwNTAtNGZkYTA3MGUxYWQ0IiwidGVhbV9pZCI6ImRkYmRkMDk1LTYzY2YtNGU5OC1hNjIxLTBhODY2MjcyYjliNyIsIm9yZ2FuaXphdGlvbl9uYW1lIjoi4YCZ4YC84YCU4YC64YCZ4YCsIOGAgOGAmuGAuuGAhuGAmuGAuuGAm-GAseGAuOGAoeGAluGAveGAsuGAtyIsImRldmljZV9pZCI6ImUyOWVkZDQ5N2E4ZTgyZGUxMGViZTMyMzZiZjI2NDI3ZmQ0MGZiNmY0YmZiYzVjNWRkYmY4YTQ3MjUwYTE1MDEiLCJkZXZpY2VfcHVibGljX2tleXMiOnsicyI6Ijl0OERGR3dGV2R4cERYbU5lVmdZSm9TYW5SbVJQZlFNWmlUY0pGOHNYaW8iLCJ4IjoiRWE4c2hhampWVmdYdU5Ca0U1M096TXVqeUFTMEg4aDBsLUJqRl9tYVhDMCJ9LCJjb3ZlcmFnZV90b3duc2hpcF9pZHMiOlsiTU0tQVlZLU1BVUJJTiJdLCJwZXJtaXNzaW9ucyI6WyJzb3M6cmVjZWl2ZSIsInNvczphY2tub3dsZWRnZSIsInNvczpvbl90aGVfd2F5Iiwic29zOnJlc2N1ZWQiXSwiaXNzdWVkX2F0X21zIjoxNzk4NzYxNjAwMDAwLCJub3RfYmVmb3JlX21zIjoxNzk4NzYxNjAwMDAwLCJleHBpcmVzX2F0X21zIjoxNzk5MzY2NDAwMDAwfQ.-Fg3Hyaadtx3WAbF8_vRxBvegpZLdTQOk93h625OkAh7N5ehPYBDe3xH5uNpUhhUISt4j9gmyfS31W2JH-k_Aw",
+    "expected_payload": {
+      "schema_version": 1,
+      "issuer": "rescuelink-authority",
+      "credential_id": "d2a9279c-264f-42a7-9050-4fda070e1ad4",
+      "team_id": "ddbdd095-63cf-4e98-a621-0a866272b9b7",
+      "organization_name": "မြန်မာ ကယ်ဆယ်ရေးအဖွဲ့",
+      "device_id": "e29edd497a8e82de10ebe3236bf26427fd40fb6f4bfbc5c5ddbf8a47250a1501",
+      "device_public_keys": {
+        "s": "9t8DFGwFWdxpDXmNeVgYJoSanRmRPfQMZiTcJF8sXio",
+        "x": "Ea8shajjVVgXuNBkE53OzMujyAS0H8h0l-BjF_maXC0"
+      },
+      "coverage_township_ids": [
+        "MM-AYY-MAUBIN"
+      ],
+      "permissions": [
+        "sos:receive",
+        "sos:acknowledge",
+        "sos:on_the_way",
+        "sos:rescued"
+      ],
+      "issued_at_ms": 1798761600000,
+      "not_before_ms": 1798761600000,
+      "expires_at_ms": 1799366400000
+    }
+  }
+}
