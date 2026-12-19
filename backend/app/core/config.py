@@ -1,9 +1,8 @@
-
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL
 
@@ -35,8 +34,8 @@ class Settings(BaseSettings):
     # Authentication Configuration
 
     auth_secret_key: SecretStr | None = None
-    auth_access_token_minutes: int = 15
-    auth_refresh_token_days: int = 7
+    auth_access_token_minutes: int = Field(default=15, gt=0)
+    auth_refresh_token_days: int = Field(default=7, gt=0)
     auth_issuer: str = "rescuelink-backend"
     auth_audience: str = "rescuelink-api"
 

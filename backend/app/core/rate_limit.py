@@ -1,4 +1,3 @@
-
 from collections import OrderedDict, deque
 from threading import Lock
 from time import monotonic
@@ -16,6 +15,8 @@ class RateLimiter:
         window_seconds: int,
         max_keys: int = 10000,
     ):
+        if min(limit, window_seconds, max_keys) <= 0:
+            raise ValueError("Rate limiter settings must be positive")
         self.limit = limit
         self.window_seconds = window_seconds
         self.max_keys = max_keys
@@ -25,10 +26,9 @@ class RateLimiter:
 
     def check(self, key: str) -> None:
 
-        now = monotonic()
-        cutoff = now - self.window_seconds
-
         with self._lock:
+            now = monotonic()
+            cutoff = now - self.window_seconds
 
             while self._attempts:
                 oldest = next(iter(self._attempts))

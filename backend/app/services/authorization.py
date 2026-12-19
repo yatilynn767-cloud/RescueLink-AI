@@ -1,4 +1,3 @@
-
 from collections.abc import Sequence
 from uuid import UUID
 
@@ -20,7 +19,7 @@ def require_active_team(
     db: Session,
     team_id: UUID,
 ) -> None:
-    team = db.get(RescueTeam, team_id)
+    team = db.get(RescueTeam, team_id, populate_existing=True)
 
     if team is None or team.access_status != "active":
         raise APIError(
@@ -35,7 +34,7 @@ def require_team_membership(
     member_id: UUID,
     team_id: UUID,
 ) -> None:
-    member = db.get(TeamMember, member_id)
+    member = db.get(TeamMember, member_id, populate_existing=True)
 
     if (
         member is None
@@ -74,7 +73,7 @@ def require_admin_scope(
     admin: AdminPrincipal,
     township_ids: Sequence[str],
 ) -> None:
-    account = db.get(AdminUser, admin.admin_id)
+    account = db.get(AdminUser, admin.admin_id, populate_existing=True)
 
     if account is None or not account.is_active:
         raise APIError(
