@@ -13,8 +13,8 @@ from app.services.authorization import (
     require_team_membership,
 )
 
-from app.crypto.key_provider import (
-    InMemoryEphemeralKeyProvider,
+from app.crypto.provider_factory import (
+    create_ephemeral_key_provider,
 )
 from app.schemas.enrollment_request import (
     EnrollmentValidationError,
@@ -40,7 +40,7 @@ router = APIRouter(
 )
 
 
-key_provider = InMemoryEphemeralKeyProvider()
+key_provider = create_ephemeral_key_provider()
 
 
 CurrentMember = Annotated[

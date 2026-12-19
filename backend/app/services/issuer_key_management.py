@@ -5,6 +5,11 @@ from uuid import uuid4
 
 from sqlalchemy.orm import Session
 
+from app.crypto.provider_binding import (
+    bind_key_provider,
+    is_transactional_provider,
+)
+
 from app.crypto.signing_key_provider import (
     InMemorySigningKeyProvider,
     VALID_KEY_PURPOSES,
@@ -32,7 +37,12 @@ class IssuerKeyManagementService:
     ):
         self.db = db
         self.repository = DeviceSecurityRepository(db)
-        self.key_provider = key_provider
+        self.key_provider = bind_key_provider(
+            key_provider, db
+        )
+        self.transactional_keys = (
+            is_transactional_provider(self.key_provider)
+        )
 
     def generate_development_key(
         self,
@@ -60,12 +70,13 @@ class IssuerKeyManagementService:
         if self.repository.get_issuer_key(kid):
             raise IssuerKeyManagementError("Issuer key already exists")
 
-        reference, public_key = self.key_provider.generate(
-            kid=kid,
-            purpose=purpose,
-        )
+        reference = None
 
         try:
+            reference, public_key = self.key_provider.generate(
+                kid=kid,
+                purpose=purpose,
+            )
 
             now = datetime.now(timezone.utc)
 
@@ -87,7 +98,10 @@ class IssuerKeyManagementService:
 
         except Exception:
             self.db.rollback()
-            self.key_provider.delete(reference)
+
+            if reference and not self.transactional_keys:
+                self.key_provider.delete(reference)
+
             raise
 
     def retire_development_key(
@@ -124,10 +138,14 @@ class IssuerKeyManagementService:
 
             self.repository.flush()
 
+            if self.transactional_keys:
+                self.key_provider.delete(reference)
+
             self.db.commit()
 
         except Exception:
             self.db.rollback()
             raise
 
-        self.key_provider.delete(reference)
+        if not self.transactional_keys:
+            self.key_provider.delete(reference)

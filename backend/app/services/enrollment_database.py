@@ -3,6 +3,11 @@ from uuid import UUID
 
 from sqlalchemy.orm import Session
 
+from app.crypto.provider_binding import (
+    bind_key_provider,
+    is_transactional_provider,
+)
+
 from app.crypto.encoding import (
     b64url_encode,
     b64url_decode,
@@ -60,7 +65,12 @@ class EnrollmentDatabaseService:
     ):
         self.db = db
         self.repository = DeviceSecurityRepository(db)
-        self.key_provider = key_provider
+        self.key_provider = bind_key_provider(
+            key_provider, db
+        )
+        self.transactional_keys = (
+            is_transactional_provider(self.key_provider)
+        )
 
     @staticmethod
     def _now() -> datetime:
@@ -129,12 +139,13 @@ class EnrollmentDatabaseService:
             )
         )
 
-        reference = self.key_provider.store(
-            challenge.server_private_key,
-            challenge.expires_at_ms,
-        )
+        reference = None
 
         try:
+            reference = self.key_provider.store(
+                challenge.server_private_key,
+                challenge.expires_at_ms,
+            )
             row = DeviceEnrollmentChallenge(
                 challenge_id=UUID(challenge.challenge_id),
                 member_id=authenticated_member_id,
@@ -168,7 +179,10 @@ class EnrollmentDatabaseService:
 
         except Exception:
             self.db.rollback()
-            self.key_provider.delete(reference)
+
+            if reference and not self.transactional_keys:
+                self.key_provider.delete(reference)
+
             raise
 
         return challenge.to_public_response()
@@ -273,8 +287,13 @@ class EnrollmentDatabaseService:
                 return response
 
             if row.expires_at <= self._now():
-                if row.ephemeral_key_reference:
-                    self.key_provider.delete(row.ephemeral_key_reference)
+                if (
+                    row.ephemeral_key_reference
+                    and not self.transactional_keys
+                ):
+                    self.key_provider.delete(
+                        row.ephemeral_key_reference
+                    )
 
                 raise ChallengeExpiredError("Challenge has expired")
 
@@ -347,6 +366,10 @@ class EnrollmentDatabaseService:
             response = self._enrollment_response(enrollment)
 
             reference_to_delete = reference
+
+            if self.transactional_keys:
+                self.key_provider.delete(reference)
+                reference_to_delete = None
 
             self.db.commit()
 

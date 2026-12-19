@@ -200,7 +200,7 @@ def snapshot(db):
 
 
 def verify(db):
-    assert current_revision(db) == "d82a41c9e705"
+    assert current_revision(db) == "e91b52da630f"
 
     expected = json.loads(
         SNAPSHOT_PATH.read_text(
@@ -229,6 +229,7 @@ def verify(db):
         "revocations",
         "signed_snapshots",
         "publication_jobs",
+        "encrypted_private_keys",
     )
 
     for table in new_tables:

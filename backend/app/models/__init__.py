@@ -1,4 +1,4 @@
-from app.models.administration import (
+﻿from app.models.administration import (
     AdminUser,
     Township,
     AdminTownshipScope,
@@ -37,6 +37,9 @@ from app.models.publication_jobs import (
     PublicationJob,
 )
 
+from app.models.encrypted_keys import (
+    EncryptedPrivateKey,
+)
 
 __all__ = [
     "AdminUser",
@@ -60,4 +63,5 @@ __all__ = [
     "Revocation",
     "SignedSnapshot",
     "PublicationJob",
+    "EncryptedPrivateKey",
 ]

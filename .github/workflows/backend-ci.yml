@@ -54,12 +54,18 @@ jobs:
 
           DB_PASSWORD="$(openssl rand -hex 32)"
           AUTH_SECRET="$(openssl rand -hex 32)"
+          MASTER_KEY="$(openssl rand -base64 32 | tr '+/' '-_' | tr -d '=\n')"
+
+          echo "::add-mask::$MASTER_KEY"
 
           echo "::add-mask::$DB_PASSWORD"
           echo "::add-mask::$AUTH_SECRET"
 
           printf 'DATABASE_PASSWORD=%s\nAUTH_SECRET_KEY=%s\n' \
             "$DB_PASSWORD" "$AUTH_SECRET" > .env.docker
+
+          printf 'RESCUELINK_KEY_STORAGE_MODE=memory\nRESCUELINK_KEY_ENCRYPTION_KEY=%s\n' \
+            "$MASTER_KEY" >> .env.docker
 
       - name: Validate Docker configuration
         run: |
@@ -208,6 +214,7 @@ jobs:
         run: |
           for test_file in \
             tests/lifecycle/credential_lifecycle.py \
+            tests/lifecycle/credential_lifecycle_extended.py \
             tests/lifecycle/publication_recovery.py
           do
             docker compose --env-file .env.docker \
@@ -240,6 +247,39 @@ jobs:
               backend python -m pytest "$test_file" \
               -v -s --tb=short -p no:cacheprovider
           done
+
+      - name: Validate persistent key management
+        run: |
+          docker compose --env-file .env.docker \
+            exec -T db psql -U rescuelink_app -d postgres \
+            -v ON_ERROR_STOP=1 \
+            -c "DROP DATABASE rescuelink_test WITH (FORCE);"
+
+          docker compose --env-file .env.docker \
+            exec -T db psql -U rescuelink_app -d postgres \
+            -v ON_ERROR_STOP=1 \
+            -c "CREATE DATABASE rescuelink_test OWNER rescuelink_app;"
+
+          docker compose --env-file .env.docker \
+            exec -T db psql -U rescuelink_app -d rescuelink_test \
+            -v ON_ERROR_STOP=1 \
+            -c "CREATE EXTENSION IF NOT EXISTS postgis;"
+
+          docker compose --env-file .env.docker \
+            run --rm --no-deps \
+            -e APP_ENV=testing \
+            -e DATABASE_NAME=rescuelink_test \
+            -e RESCUELINK_DOCKER_TEST=1 \
+            -e RESCUELINK_PUBLICATION_WORKER_ENABLED=0 \
+            -e RESCUELINK_KEY_STORAGE_MODE=persistent \
+            backend sh -ec '
+              python -m alembic upgrade head
+              python -m alembic check
+              python -m scripts.check_key_persistence create
+              python -m scripts.check_key_persistence verify
+              python -m scripts.check_key_persistence cleanup
+              python -m pytest tests/lifecycle/credential_lifecycle_extended.py -v --tb=short -p no:cacheprovider
+            '
 
       - name: Show failure logs
         if: failure()
