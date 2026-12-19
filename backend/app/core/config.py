@@ -1,3 +1,4 @@
+
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -11,7 +12,11 @@ BACKEND_DIR = Path(__file__).resolve().parents[2]
 
 
 class Settings(BaseSettings):
+
+    # Application Configuration
+
     app_name: str = "RescueLink-AI Backend"
+
     app_env: Literal[
         "development", "testing", "production"
     ] = "development"
@@ -19,17 +24,31 @@ class Settings(BaseSettings):
     app_host: str = "127.0.0.1"
     app_port: int = 8000
 
+    # Database Configuration
+
     database_host: str = "localhost"
     database_port: int = 5432
     database_name: str = "rescuelink"
     database_user: str = "rescuelink_app"
     database_password: SecretStr
 
+    # Authentication Configuration
+
+    auth_secret_key: SecretStr | None = None
+    auth_access_token_minutes: int = 15
+    auth_refresh_token_days: int = 7
+    auth_issuer: str = "rescuelink-backend"
+    auth_audience: str = "rescuelink-api"
+
+    # Environment Configuration
+
     model_config = SettingsConfigDict(
         env_file=BACKEND_DIR / ".env",
         env_file_encoding="utf-8",
         extra="ignore",
     )
+
+    # Database Connection URL
 
     @property
     def database_url(self) -> URL:

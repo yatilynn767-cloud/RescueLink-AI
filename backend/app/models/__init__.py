@@ -14,6 +14,11 @@ from app.models.administration import (
     IdempotencyRecord,
 )
 
+from app.models.authentication import (
+    UsedRefreshToken,
+)
+
+
 __all__ = [
     "AdminUser",
     "Township",
@@ -27,4 +32,5 @@ __all__ = [
     "AuthSession",
     "AuditLog",
     "IdempotencyRecord",
+    "UsedRefreshToken",
 ]

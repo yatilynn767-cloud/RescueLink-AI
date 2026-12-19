@@ -1,8 +1,11 @@
 
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from uuid import uuid4
 
 import pytest
+from alembic.config import Config
+from alembic.script import ScriptDirectory
 from sqlalchemy import inspect, text
 from sqlalchemy.exc import IntegrityError
 
@@ -13,6 +16,9 @@ from app.models.administration import (
     TeamMember,
     IdempotencyRecord,
 )
+
+
+BACKEND_DIR = Path(__file__).resolve().parents[2]
 
 
 @pytest.fixture
@@ -40,6 +46,7 @@ def test_all_administration_tables_exist():
         "auth_sessions",
         "audit_logs",
         "idempotency_records",
+        "used_refresh_tokens",
     }
 
     actual = set(inspect(engine).get_table_names())
@@ -48,11 +55,28 @@ def test_all_administration_tables_exist():
 
 
 def test_migration_revision(db):
-    revision = db.execute(
-        text("SELECT version_num FROM alembic_version")
-    ).scalar_one()
 
-    assert revision == "c8aabd0c038b"
+    config = Config(
+        str(BACKEND_DIR / "alembic.ini")
+    )
+
+    config.set_main_option(
+        "script_location",
+        str(BACKEND_DIR / "migrations"),
+    )
+
+    script = ScriptDirectory.from_config(config)
+
+    expected_heads = set(script.get_heads())
+
+    actual_heads = set(
+        db.execute(
+            text("SELECT version_num FROM alembic_version")
+        ).scalars().all()
+    )
+
+    assert len(expected_heads) == 1
+    assert actual_heads == expected_heads
 
 
 def test_postgis_spatial_index(db):
