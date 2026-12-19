@@ -1,4 +1,4 @@
-
+from app.services.list_queries import page, scoped_statement
 from uuid import UUID
 
 from sqlalchemy import select
@@ -133,48 +133,14 @@ def get_admin_team(
     )
 
 
-def get_admin_teams(
-    db: Session,
-    admin: AdminPrincipal,
-    access_status: str | None = None,
-) -> TeamListResponse:
+def get_admin_teams(db: Session, admin: AdminPrincipal, access_status: str | None = None, *, search: str | None = None, township_id: str | None = None, limit: int | None = None, offset: int = 0) -> TeamListResponse:
+    statement = scoped_statement(select(RescueTeam), admin, TeamCoverage, TeamCoverage.team_id, RescueTeam.team_id)
+    if access_status is not None:
+        statement = statement.where(RescueTeam.access_status == access_status)
+    if search is not None:
+        statement = statement.where(RescueTeam.organization_name.icontains(search, autoescape=True))
+    if township_id is not None:
+        statement = statement.where(select(1).select_from(TeamCoverage).where(TeamCoverage.team_id == RescueTeam.team_id, TeamCoverage.township_id == township_id , TeamCoverage.is_active.is_(True)).exists())
+    rows, total = page(db, statement, (RescueTeam.organization_name, RescueTeam.team_id), limit, offset)
+    return TeamListResponse(items=[get_admin_team(db, admin, row.team_id) for row in rows], total=total)
 
-    teams = list_teams(db)
-
-    items = []
-
-    for team in teams:
-
-        if (
-            access_status is not None
-            and team.access_status
-            != access_status
-        ):
-            continue
-
-        try:
-
-            require_team_admin_scope(
-                db,
-                admin,
-                team.team_id,
-            )
-
-        except APIError as error:
-
-            if error.status_code == 403:
-                continue
-
-            raise
-
-        items.append(
-            build_team_response(
-                db,
-                team,
-            )
-        )
-
-    return TeamListResponse(
-        items=items,
-        total=len(items),
-    )

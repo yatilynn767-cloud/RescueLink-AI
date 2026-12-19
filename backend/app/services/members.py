@@ -1,4 +1,5 @@
-
+from app.services.list_queries import page
+from sqlalchemy import or_
 from uuid import UUID
 
 from sqlalchemy import select
@@ -34,47 +35,18 @@ from app.services.teams import (
 from app.services.audit import record_audit
 
 
-def get_admin_team_members(
-    db: Session,
-    admin: AdminPrincipal,
-    team_id: UUID,
-) -> MemberListResponse:
-
-    team = get_team(
-        db,
-        team_id,
-    )
-
-    if team is None:
-
-        raise APIError(
-            "NOT_FOUND",
-            "Rescue team not found",
-            404,
-        )
-
-    require_team_admin_scope(
-        db,
-        admin,
-        team_id,
-    )
-
-    members = list_team_members(
-        db,
-        team_id,
-    )
-
-    items = [
-        MemberResponse.model_validate(
-            member
-        )
-        for member in members
-    ]
-
-    return MemberListResponse(
-        items=items,
-        total=len(items),
-    )
+def get_admin_team_members(db: Session, admin: AdminPrincipal, team_id: UUID, *, search: str | None = None, is_active: bool | None = None, limit: int | None = None, offset: int = 0) -> MemberListResponse:
+    if get_team(db, team_id) is None:
+        raise APIError("NOT_FOUND", "Rescue team not found", 404)
+    require_team_admin_scope(db, admin, team_id)
+    statement = select(TeamMember).where(TeamMember.team_id == team_id)
+    if search is not None:
+        statement = statement.where(or_(TeamMember.display_name.icontains(search, autoescape=True), TeamMember.email.icontains(search, autoescape=True)))
+    if is_active is not None:
+        statement = statement.where(TeamMember.is_active.is_(is_active))
+    rows, total = page(db, statement, (TeamMember.display_name, TeamMember.member_id), limit, offset)
+    require_team_admin_scope(db, admin, team_id)
+    return MemberListResponse(items=[MemberResponse.model_validate(row) for row in rows], total=total)
 
 
 def create_team_member(

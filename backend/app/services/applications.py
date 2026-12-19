@@ -1,4 +1,5 @@
-
+from app.services.list_queries import page, scoped_statement
+from app.models.administration import TeamApplication, ApplicationTownship
 from datetime import datetime, timezone
 from uuid import UUID
 
@@ -197,51 +198,16 @@ def get_admin_application(
     )
 
 
-def get_admin_applications(
-    db: Session,
-    admin: AdminPrincipal,
-    status: str | None = None,
-) -> ApplicationListResponse:
-
-    applications = list_applications(
-        db,
-        status=status,
-    )
-
-    items = []
-
-    for application in applications:
-
-        township_ids = get_requested_township_ids(
-            db,
-            application.application_id,
-        )
-
-        try:
-            require_admin_scope(
-                db,
-                admin,
-                township_ids,
-            )
-
-        except APIError as error:
-
-            if error.status_code == 403:
-                continue
-
-            raise
-
-        items.append(
-            build_application_detail(
-                db,
-                application.application_id,
-            )
-        )
-
-    return ApplicationListResponse(
-        items=items,
-        total=len(items),
-    )
+def get_admin_applications(db: Session, admin: AdminPrincipal, status: str | None = None, *, search: str | None = None, township_id: str | None = None, limit: int | None = None, offset: int = 0) -> ApplicationListResponse:
+    statement = scoped_statement(select(TeamApplication), admin, ApplicationTownship, ApplicationTownship.application_id, TeamApplication.application_id)
+    if status is not None:
+        statement = statement.where(TeamApplication.status == status)
+    if search is not None:
+        statement = statement.where(TeamApplication.organization_name.icontains(search, autoescape=True))
+    if township_id is not None:
+        statement = statement.where(select(1).select_from(ApplicationTownship).where(ApplicationTownship.application_id == TeamApplication.application_id, ApplicationTownship.township_id == township_id).exists())
+    rows, total = page(db, statement, (TeamApplication.submitted_at.desc(), TeamApplication.application_id), limit, offset)
+    return ApplicationListResponse(items=[get_admin_application(db, admin, row.application_id) for row in rows], total=total)
 
 
 def decide_application(

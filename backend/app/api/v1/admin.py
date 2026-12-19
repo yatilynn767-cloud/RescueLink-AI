@@ -7,6 +7,7 @@ from fastapi import (
     APIRouter,
     Depends,
     Header,
+    Query,
 )
 
 from app.api.dependencies import (
@@ -108,12 +109,19 @@ def admin_applications(
         "approved",
         "rejected",
     ] | None = None,
+    search: Annotated[str | None, Query(min_length=1, max_length=200)] = None,
+    limit: Annotated[int | None, Query(ge=1, le=100)] = None,
+    offset: Annotated[int, Query(ge=0, le=2147483647)] = 0,
+    township_id: Annotated[str | None, Query(min_length=1, max_length=200)] = None,
+
 ):
 
     return get_admin_applications(
         db,
         admin,
         status=status,
+        search=search, limit=limit, offset=offset,
+        township_id=township_id,
     )
 
 
@@ -168,12 +176,19 @@ def admin_teams(
         "suspended",
         "revoked",
     ] | None = None,
+    search: Annotated[str | None, Query(min_length=1, max_length=200)] = None,
+    limit: Annotated[int | None, Query(ge=1, le=100)] = None,
+    offset: Annotated[int, Query(ge=0, le=2147483647)] = 0,
+    township_id: Annotated[str | None, Query(min_length=1, max_length=200)] = None,
+
 ):
 
     return get_admin_teams(
         db,
         admin,
         access_status=access_status,
+        search=search, limit=limit, offset=offset,
+        township_id=township_id,
     )
 
 
@@ -202,10 +217,17 @@ def admin_team_members(
     team_id: UUID,
     db: Database,
     admin: CurrentAdmin,
+    search: Annotated[str | None, Query(min_length=1, max_length=200)] = None,
+    limit: Annotated[int | None, Query(ge=1, le=100)] = None,
+    offset: Annotated[int, Query(ge=0, le=2147483647)] = 0,
+    is_active: bool | None = None,
+
 ):
 
     return get_admin_team_members(
         db,
         admin,
         team_id,
+        search=search, limit=limit, offset=offset,
+        is_active=is_active,
     )
