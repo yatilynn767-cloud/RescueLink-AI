@@ -1,0 +1,179 @@
+name: Backend CI
+
+on:
+  push:
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-ci.yml"
+      - ".gitignore"
+
+  pull_request:
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-ci.yml"
+      - ".gitignore"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-tests:
+    name: Backend Docker Tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    defaults:
+      run:
+        shell: bash
+        working-directory: backend
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Verify Docker environment
+        run: |
+          docker --version
+          docker compose version
+
+      - name: Generate temporary CI secrets
+        run: |
+          umask 077
+
+          db_password="$(openssl rand -hex 32)"
+          auth_secret="$(openssl rand -hex 32)"
+
+          echo "::add-mask::$db_password"
+          echo "::add-mask::$auth_secret"
+
+          printf 'DATABASE_PASSWORD=%s\nAUTH_SECRET_KEY=%s\n' \
+            "$db_password" "$auth_secret" > .env.docker
+
+      - name: Validate Docker configuration
+        run: |
+          docker compose --env-file .env.docker config --quiet
+
+      - name: Build and start services
+        run: |
+          docker compose --env-file .env.docker up \
+            -d --build --wait --wait-timeout 180
+
+      - name: Verify container status
+        run: |
+          docker compose --env-file .env.docker ps
+
+      - name: Verify backend dependencies
+        run: |
+          docker compose --env-file .env.docker exec -T \
+            backend python -m pip check
+
+      - name: Verify non-root backend user
+        run: |
+          user_id="$(docker compose --env-file .env.docker \
+            exec -T backend id -u)"
+
+          test "$user_id" -ne 0
+
+      - name: Verify database migrations
+        run: |
+          docker compose --env-file .env.docker exec -T \
+            backend python -m alembic current
+
+          docker compose --env-file .env.docker exec -T \
+            backend python -m alembic check
+
+      - name: Verify API health
+        run: |
+          curl --fail --silent --show-error \
+            http://127.0.0.1:8001/
+
+          curl --fail --silent --show-error \
+            http://127.0.0.1:8001/api/v1/health
+
+          curl --fail --silent --show-error \
+            http://127.0.0.1:8001/api/v1/health/db
+
+      - name: Create isolated test database
+        run: |
+          docker compose --env-file .env.docker exec -T db \
+            psql -U rescuelink_app -d postgres \
+            -v ON_ERROR_STOP=1 \
+            -c "CREATE DATABASE rescuelink_test OWNER rescuelink_app;"
+
+          docker compose --env-file .env.docker exec -T db \
+            psql -U rescuelink_app -d rescuelink_test \
+            -v ON_ERROR_STOP=1 \
+            -c "CREATE EXTENSION IF NOT EXISTS postgis;"
+
+      - name: Apply test database migrations
+        run: |
+          docker compose --env-file .env.docker exec -T \
+            -e APP_ENV=testing \
+            -e DATABASE_NAME=rescuelink_test \
+            backend python -m alembic upgrade head
+
+      - name: Verify test database safety guard
+        run: |
+          expect_guard_rejection() {
+            local output
+            local status=0
+
+            output="$(docker compose --env-file .env.docker \
+              exec -T "$@" backend python -m pytest \
+              --collect-only -q -p no:cacheprovider 2>&1)" \
+              || status=$?
+
+            printf '%s\n' "$output"
+
+            test "$status" -eq 4
+            grep -Fq "Tests require APP_ENV=testing" <<< "$output"
+          }
+
+          expect_guard_rejection \
+            -e APP_ENV=testing \
+            -e DATABASE_NAME=rescuelink_test \
+            -e RESCUELINK_DOCKER_TEST=0
+
+          expect_guard_rejection \
+            -e APP_ENV=testing \
+            -e DATABASE_NAME=rescuelink \
+            -e RESCUELINK_DOCKER_TEST=1
+
+          expect_guard_rejection \
+            -e APP_ENV=production \
+            -e DATABASE_NAME=rescuelink_test \
+            -e RESCUELINK_DOCKER_TEST=1
+
+      - name: Run backend automated tests
+        run: |
+          docker compose --env-file .env.docker exec -T \
+            -e APP_ENV=testing \
+            -e DATABASE_NAME=rescuelink_test \
+            -e RESCUELINK_DOCKER_TEST=1 \
+            backend python -m pytest -q -p no:cacheprovider
+
+      - name: Show service logs on failure
+        if: failure()
+        run: |
+          if [ -f .env.docker ]; then
+            docker compose --env-file .env.docker \
+              logs --no-color --tail 100 || true
+          fi
+
+      - name: Clean up temporary CI environment
+        if: always()
+        run: |
+          if [ -f .env.docker ]; then
+            docker compose --env-file .env.docker \
+              down -v --remove-orphans || true
+
+            rm -f .env.docker
+          fi
