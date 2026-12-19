@@ -1,4 +1,4 @@
-from app.services.list_queries import page, scoped_statement
+from app.services.list_queries import page, scoped_statement, load_scoped_coverage
 from uuid import UUID
 
 from sqlalchemy import select
@@ -14,7 +14,6 @@ from app.models.administration import (
 
 from app.repositories.teams import (
     get_team,
-    list_teams,
 )
 
 from app.schemas.teams import (
@@ -84,6 +83,10 @@ def build_team_response(
         team.team_id,
     )
 
+    return team_response(team, coverage)
+
+
+def team_response(team, coverage):
     return TeamResponse(
         team_id=team.team_id,
         application_id=team.application_id,
@@ -142,5 +145,5 @@ def get_admin_teams(db: Session, admin: AdminPrincipal, access_status: str | Non
     if township_id is not None:
         statement = statement.where(select(1).select_from(TeamCoverage).where(TeamCoverage.team_id == RescueTeam.team_id, TeamCoverage.township_id == township_id , TeamCoverage.is_active.is_(True)).exists())
     rows, total = page(db, statement, (RescueTeam.organization_name, RescueTeam.team_id), limit, offset)
-    return TeamListResponse(items=[get_admin_team(db, admin, row.team_id) for row in rows], total=total)
-
+    records = load_scoped_coverage(db, admin, rows, RescueTeam, TeamCoverage, RescueTeam.team_id, TeamCoverage.team_id, active_only=True)
+    return TeamListResponse(items=[team_response(row, coverage) for row, coverage in records], total=total)

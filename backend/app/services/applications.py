@@ -1,4 +1,4 @@
-from app.services.list_queries import page, scoped_statement
+from app.services.list_queries import page, scoped_statement, load_scoped_coverage
 from app.models.administration import TeamApplication, ApplicationTownship
 from datetime import datetime, timezone
 from uuid import UUID
@@ -18,7 +18,6 @@ from app.repositories.applications import (
     create_application,
     get_application,
     get_requested_township_ids,
-    list_applications,
 )
 
 from app.repositories.teams import (
@@ -146,6 +145,10 @@ def build_application_detail(
         application_id,
     )
 
+    return application_response(application, township_ids)
+
+
+def application_response(application, township_ids):
     return ApplicationDetailResponse(
         application_id=application.application_id,
         organization_name=application.organization_name,
@@ -207,7 +210,8 @@ def get_admin_applications(db: Session, admin: AdminPrincipal, status: str | Non
     if township_id is not None:
         statement = statement.where(select(1).select_from(ApplicationTownship).where(ApplicationTownship.application_id == TeamApplication.application_id, ApplicationTownship.township_id == township_id).exists())
     rows, total = page(db, statement, (TeamApplication.submitted_at.desc(), TeamApplication.application_id), limit, offset)
-    return ApplicationListResponse(items=[get_admin_application(db, admin, row.application_id) for row in rows], total=total)
+    records = load_scoped_coverage(db, admin, rows, TeamApplication, ApplicationTownship, TeamApplication.application_id, ApplicationTownship.application_id)
+    return ApplicationListResponse(items=[application_response(row, coverage) for row, coverage in records], total=total)
 
 
 def decide_application(
