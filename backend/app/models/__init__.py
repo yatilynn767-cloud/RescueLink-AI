@@ -1,4 +1,3 @@
-
 from app.models.administration import (
     AdminUser,
     Township,
@@ -18,6 +17,26 @@ from app.models.authentication import (
     UsedRefreshToken,
 )
 
+from app.models.device_security import (
+    RescueDevice,
+    DeviceEnrollmentChallenge,
+    DeviceEnrollment,
+)
+
+from app.models.credentials import (
+    IssuerKey,
+    DeviceCredential,
+)
+
+from app.models.offline_security import (
+    Revocation,
+    SignedSnapshot,
+)
+
+from app.models.publication_jobs import (
+    PublicationJob,
+)
+
 
 __all__ = [
     "AdminUser",
@@ -33,4 +52,12 @@ __all__ = [
     "AuditLog",
     "IdempotencyRecord",
     "UsedRefreshToken",
+    "RescueDevice",
+    "DeviceEnrollmentChallenge",
+    "DeviceEnrollment",
+    "IssuerKey",
+    "DeviceCredential",
+    "Revocation",
+    "SignedSnapshot",
+    "PublicationJob",
 ]
