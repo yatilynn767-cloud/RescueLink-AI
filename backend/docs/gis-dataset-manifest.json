@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "source_branch": "rescue_match",
+  "source_commit": "76e9affec225154a66597f1e518be722be80fcca",
+  "candidate_dataset_version": "ygn-mimu-adm4-2026.12.1",
+  "expected_township_count": 45,
+  "authority_verified": false,
+  "production_import_allowed": false,
+  "files": [
+    {
+      "path": "mobile/assets/gis/YGN_TOWNSHIP.geojson",
+      "size_bytes": 537997,
+      "sha256": "7ecc1033724a775dfdafe2499d16c9f700e4ceef7e549c12558429558ff4265f"
+    },
+    {
+      "path": "mobile/assets/gis/township_index_ygn_v1.json",
+      "size_bytes": 1103987,
+      "sha256": "aeb7478cc17161dcb2099f1eee5d1f1b1cc6e8107aabaff84698477ef78d41a8"
+    }
+  ]
+}
