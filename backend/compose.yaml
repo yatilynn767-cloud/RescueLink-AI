@@ -1,0 +1,55 @@
+﻿name: rescuelink-dev
+
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_DB: rescuelink
+      POSTGRES_USER: rescuelink_app
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?Database password required}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U rescuelink_app -d rescuelink"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      APP_ENV: development
+      APP_HOST: 0.0.0.0
+      APP_PORT: "8000"
+      DATABASE_HOST: db
+      DATABASE_PORT: "5432"
+      DATABASE_NAME: rescuelink
+      DATABASE_USER: rescuelink_app
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:?Database password required}
+      AUTH_SECRET_KEY: ${AUTH_SECRET_KEY:?Auth secret required}
+      AUTH_ACCESS_TOKEN_MINUTES: "15"
+      AUTH_REFRESH_TOKEN_DAYS: "7"
+      RESCUELINK_KEY_STORAGE_MODE: ${RESCUELINK_KEY_STORAGE_MODE:-memory}
+      RESCUELINK_KEY_ENCRYPTION_KEY: ${RESCUELINK_KEY_ENCRYPTION_KEY:-}
+    ports:
+      - "127.0.0.1:8001:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    command:
+      - sh
+      - -c
+      - python -m alembic upgrade head && exec python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/db', timeout=5).close()"]
+      interval: 10s
+      timeout: 6s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

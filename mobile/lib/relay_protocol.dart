@@ -102,6 +102,17 @@ class RelayIdentity {
     return RelayIdentity._(card, signKey, exchangeKey);
   }
 
+  Future<SecretKey> enrollmentSharedSecret(List<int> remote) {
+    if (remote.length != 32) {
+      throw const FormatException('Invalid exchange public key');
+    }
+
+    return X25519().sharedSecretKey(
+      keyPair: _exchange,
+      remotePublicKey: SimplePublicKey(remote, type: KeyPairType.x25519),
+    );
+  }
+
   Future<SecretKey> keyFor(PublicIdentity peer, String messageId) async {
     final shared = await X25519().sharedSecretKey(
       keyPair: _exchange,
