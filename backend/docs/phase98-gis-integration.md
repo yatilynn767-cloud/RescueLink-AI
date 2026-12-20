@@ -1,4 +1,4 @@
-﻿# Phase 9.8 - GIS Integration Report
+# Phase 9.8 - GIS Integration Report
 
 ## Scope
 
@@ -45,8 +45,22 @@ Total GIS tests: 53 passed.
 
 Additional credential lifecycle validation passed.
 
-Final backend unit regression and cross-dataset
-overlap checks passed before this report was created.
+Final backend regression passed:
+1148 unit tests passed, zero failures, one warning.
+
+Dependency validation and Alembic schema checks passed.
+
+The initial cross-dataset review found zero detected
+overlaps and one unsupported synthetic boundary.
+
+The synthetic township belongs to the credential
+lifecycle test dataset, has SRID 0, and is referenced
+by one team coverage record.
+
+The synthetic record was preserved without modification.
+
+Cross-dataset compatibility with authoritative
+existing GIS datasets remains unverified.
 
 ## Data Preservation
 
