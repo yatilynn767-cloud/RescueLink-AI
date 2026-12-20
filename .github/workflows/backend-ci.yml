@@ -286,7 +286,11 @@ jobs:
           for test_file in \
             tests/lifecycle/enrollment_concurrency.py \
             tests/lifecycle/distinct_idempotency_concurrency.py \
-            tests/lifecycle/persistent_publication_recovery.py
+            tests/lifecycle/persistent_publication_recovery.py \
+            tests/lifecycle/enrollment_authorization_race.py \
+            tests/lifecycle/different_challenge_concurrency.py \
+            tests/lifecycle/conflicting_decision_concurrency.py \
+            tests/lifecycle/publication_process_restart.py
           do
             docker compose --env-file .env.docker \
               exec -T db psql -U rescuelink_app -d postgres \

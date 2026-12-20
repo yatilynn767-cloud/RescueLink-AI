@@ -1,7 +1,11 @@
 from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
+
+from app.core.errors import APIError
+from app.models.administration import RescueTeam, TeamMember
 
 from app.crypto.provider_binding import (
     bind_key_provider,
@@ -86,6 +90,45 @@ class EnrollmentDatabaseService:
 
         return (value - epoch) // timedelta(milliseconds=1)
 
+    def _lock_enrollment_authorization(
+        self,
+        *,
+        member_id: UUID,
+        team_id: UUID,
+    ) -> None:
+
+        team = self.db.scalar(
+            select(RescueTeam)
+            .where(RescueTeam.team_id == team_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+
+        if team is None or team.access_status != "active":
+            raise APIError(
+                "FORBIDDEN",
+                "Team is not active",
+                403,
+            )
+
+        member = self.db.scalar(
+            select(TeamMember)
+            .where(TeamMember.member_id == member_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+
+        if (
+            member is None
+            or not member.is_active
+            or member.team_id != team_id
+        ):
+            raise APIError(
+                "FORBIDDEN",
+                "Invalid team membership",
+                403,
+            )
+
     def _check_device_eligibility(
         self,
         *,
@@ -126,22 +169,29 @@ class EnrollmentDatabaseService:
         if request.team_id != str(authorized_team_id):
             raise ChallengeBindingError("Team authorization mismatch")
 
-        self._check_device_eligibility(
-            device_id=request.device_id,
-            member_id=authenticated_member_id,
-            team_id=authorized_team_id,
-            purpose=request.purpose,
-        )
-
-        challenge = create_enrollment_challenge(
-            **request.to_challenge_arguments(
-                authenticated_member_id=str(authenticated_member_id)
-            )
-        )
-
         reference = None
 
         try:
+            self._lock_enrollment_authorization(
+                member_id=authenticated_member_id,
+                team_id=authorized_team_id,
+            )
+
+            self._check_device_eligibility(
+                device_id=request.device_id,
+                member_id=authenticated_member_id,
+                team_id=authorized_team_id,
+                purpose=request.purpose,
+            )
+
+            challenge = create_enrollment_challenge(
+                **request.to_challenge_arguments(
+                    authenticated_member_id=str(
+                        authenticated_member_id
+                    )
+                )
+            )
+
             reference = self.key_provider.store(
                 challenge.server_private_key,
                 challenge.expires_at_ms,
@@ -250,6 +300,11 @@ class EnrollmentDatabaseService:
         reference_to_delete = None
 
         try:
+            self._lock_enrollment_authorization(
+                member_id=authenticated_member_id,
+                team_id=authorized_team_id,
+            )
+
             row = self.repository.get_challenge(
                 challenge_id,
                 for_update=True,
