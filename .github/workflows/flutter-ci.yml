@@ -1,0 +1,60 @@
+﻿name: Flutter CI
+
+on:
+  push:
+    paths:
+      - "mobile/**"
+      - "backend/tests/fixtures/**"
+      - ".github/workflows/flutter-ci.yml"
+
+  pull_request:
+    paths:
+      - "mobile/**"
+      - "backend/tests/fixtures/**"
+      - ".github/workflows/flutter-ci.yml"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flutter-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  flutter-validation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    defaults:
+      run:
+        working-directory: mobile
+
+    env:
+      RESCUELINK_LIVE_E2E: "0"
+      RESCUELINK_BENCHMARK: "0"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Flutter version
+        run: flutter --version
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Static analysis
+        run: flutter analyze
+
+      - name: Flutter regression tests
+        run: flutter test --reporter expanded
