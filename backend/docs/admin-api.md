@@ -501,4 +501,4 @@ Content-Type: application/json
 
 ## Maintenance and limitations
 
-Regenerate openapi.json after API changes and review this guide against the implementation. The raw export is intentionally unchanged. Runtime response schemas for root, health and profile routes are unspecified in the export. Production evidence, provisioning policy, distributed rate limiting and device security integration remain pending. Do not treat this development guide as production approval.
+Regenerate openapi.json after API changes and review this guide against the implementation. This guide covers administrative routes; see server-spec.md for SOS intake and broader integration contracts. Runtime response schemas for root, health and profile routes are unspecified in the export. Production evidence, provisioning policy, distributed rate limiting and device security integration remain pending. Do not treat this development guide as production approval.

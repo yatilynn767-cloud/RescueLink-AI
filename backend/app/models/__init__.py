@@ -41,6 +41,11 @@ from app.models.encrypted_keys import (
     EncryptedPrivateKey,
 )
 
+from app.models.sos import (
+    IncidentEvent,
+    SosIncident,
+)
+
 __all__ = [
     "AdminUser",
     "Township",
@@ -64,4 +69,6 @@ __all__ = [
     "SignedSnapshot",
     "PublicationJob",
     "EncryptedPrivateKey",
+    "SosIncident",
+    "IncidentEvent",
 ]

@@ -81,7 +81,7 @@ Protect administrators with strong authentication and appropriate role/scope che
 
 The existing app uses v1 signed, recipient-encrypted relay envelopes. A v1 SOS addressed to a rescue phone can be decrypted by that phone using its own private key. The backend cannot decrypt it merely because a relay uploads it.
 
-Propose application event schema v2 and a separate server-recipient upload envelope. The mobile app creates a single immutable signed event and retains its exact bytes. A direct-to-team offline envelope and a server-targeted upload may carry the same event independently. This preserves event identity when the transport changes. The mobile and backend owners must agree the new wire format and test fixtures before implementation.
+Use application event schema v2 for the first direct online One-Touch SOS intake. The mobile app creates one immutable signed event and retains its exact compact JWS bytes. Direct online intake submits that event over HTTPS. A later server-recipient gateway envelope may carry the same signed event independently, preserving its event and SOS IDs across transports. The gateway envelope's HPKE details remain subject to joint implementation review; gateway upload support is separate from this direct-intake endpoint.
 
 ### Signed event (decoded example)
 
@@ -237,7 +237,7 @@ Return `201` for a newly stored event, `200` for an identical retry, and `202` i
 
 ### Request and assignment flow
 
-1. Online citizen SOS creation uses `POST /uploads` just like gateway intake. The server authenticates the signed event and creates one incident under the existing SOS ID.
+1. An online citizen device submits its signed One-Touch event directly to `POST /sos/incidents` over HTTPS. No citizen account is required. The server verifies the event signature and device-key fingerprint, then stores one incident under the existing SOS ID. A relay gateway can later submit an encrypted wrapper through `POST /uploads`; after decryption it uses the same event-ingestion and deduplication rules.
 2. Match the location to the versioned township dataset using PostGIS. Store a WGS 84 point, SRID 4326, with longitude as X and latitude as Y. Use indexed polygon coverage queries, for example `ST_Covers(boundary, point)`. A point on shared boundaries or a GPS uncertainty area crossing a boundary requires a disambiguation rule or citizen-selected township. [PostGIS ST_Covers](https://www.postgis.net/docs/ST_Covers.html)
 3. Identify approved rescue teams whose verified coverage includes the township. Check current team/device eligibility and availability, treating stale availability as unknown. Prefer a valid prior offline assignment, where the original citizen has signed it and the target is still eligible. If no suitable destination exists, store the incident as unassigned and rerun matching later.
 4. Create an assignment with its own ID and an eligible recipient device when device-specific encrypted delivery is needed. A server assignment is signed with the server assignment key; the signed payload identifies `assignment_id`, `sos_id`, `team_id`, `rescue_device_id`, `credential_id`, `township_id`, and time. Keep assignment history. Neighboring teams are eligible only if their approved coverage includes the incident area or an approved fallback explicitly grants access.
@@ -268,7 +268,7 @@ The rescue map returns assigned incidents with available coordinates and locatio
 
 ## 7. API contract
 
-Use HTTPS, JSON UTF-8, `/api/v1` routes, and generated OpenAPI schema. Admin/member calls use their authenticated bearer access token. Guest reads use the device-scoped token described above; public endpoints provide signed verification data or accept signed encrypted uploads. Agree the exact base URL, token lifetimes and staging credentials with the backend owner.
+Use HTTPS, JSON UTF-8, `/api/v1` routes, and generated OpenAPI schema. Admin/member calls use their authenticated bearer access token. Guest reads use the device-scoped token described above; the direct SOS intake accepts a device-signed event, and a later gateway endpoint accepts signed encrypted uploads. Agree the exact base URL, token lifetimes and staging credentials with the backend owner.
 
 ### Administrator and credential endpoints
 
@@ -276,9 +276,12 @@ Use the endpoint names and request/response shapes defined in [credential-spec.m
 
 ### SOS, gateway and online endpoints
 
+The first online SOS request slice implements direct, signed One-Touch intake at `POST /sos/incidents`. It stores the event durably and returns server storage confirmation. It does not yet assign a rescue team or provide the authenticated team inbox, rescue status writes, guest read sessions, notifications, or the HPKE gateway upload path; those remain subsequent integration work.
+
 | Method and path (relative to `/api/v1`) | Caller | Request / response |
 | --- | --- | --- |
-| `POST /uploads` | Any device with a signed encrypted upload | `{upload_jws}`; returns the minimal signed receipt described in section 5. |
+| `POST /sos/incidents` | Originating citizen device | `{event_jws}` containing a signed v2 `sos_created` One-Touch event; verifies the Ed25519 signature and key fingerprint, then returns `{result, event_id, sos_id, received_at_ms, delivery_status, assignment_status, rescue_status}`. Exact retries return `200`; new durable incidents return `201`. |
+| `POST /uploads` | Any device with a signed encrypted upload | `{upload_jws}`; gateway support is a separate integration and returns the minimal signed receipt described in section 5. After decryption, ingest the same signed event through shared deduplication. |
 | `GET /offline/server-keys` | Any device | `{server_keyset_jws}`. Support ETag and signed expiry. |
 | `GET /offline/boundaries` | Any device | Signed boundary manifest containing dataset version and SHA-256 digest of the exact GeoJSON bytes, plus the dataset or download reference. Sign with an authorized directory publication key. The township team supplies the dataset. |
 | `POST /guest-sessions/challenges` | Guest device | `{device_id, device_public_keys}`; returns `{challenge_id, device_id, nonce, expires_at_ms}`. |

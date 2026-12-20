@@ -1569,6 +1569,47 @@
         }
       }
     },
+    "/api/v1/sos/incidents": {
+      "post": {
+        "tags": [
+          "SOS Intake"
+        ],
+        "summary": "Create Sos Incident",
+        "operationId": "create_sos_incident_api_v1_sos_incidents_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SosEventSubmission"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SosIntakeResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/": {
       "get": {
         "summary": "Root",
@@ -2028,6 +2069,72 @@
           "refresh_token"
         ],
         "title": "RefreshRequest"
+      },
+      "SosEventSubmission": {
+        "properties": {
+          "event_jws": {
+            "type": "string",
+            "maxLength": 65536,
+            "minLength": 1,
+            "title": "Event Jws"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "event_jws"
+        ],
+        "title": "SosEventSubmission"
+      },
+      "SosIntakeResponse": {
+        "properties": {
+          "result": {
+            "type": "string",
+            "enum": [
+              "stored",
+              "already_stored"
+            ],
+            "title": "Result"
+          },
+          "event_id": {
+            "type": "string",
+            "title": "Event Id"
+          },
+          "sos_id": {
+            "type": "string",
+            "title": "Sos Id"
+          },
+          "received_at_ms": {
+            "type": "integer",
+            "title": "Received At Ms"
+          },
+          "delivery_status": {
+            "type": "string",
+            "const": "server_stored",
+            "title": "Delivery Status",
+            "default": "server_stored"
+          },
+          "assignment_status": {
+            "type": "string",
+            "const": "unassigned",
+            "title": "Assignment Status",
+            "default": "unassigned"
+          },
+          "rescue_status": {
+            "type": "string",
+            "const": "unconfirmed",
+            "title": "Rescue Status",
+            "default": "unconfirmed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "result",
+          "event_id",
+          "sos_id",
+          "received_at_ms"
+        ],
+        "title": "SosIntakeResponse"
       },
       "TeamApplicationRequest": {
         "properties": {
