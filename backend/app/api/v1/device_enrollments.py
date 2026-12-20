@@ -9,6 +9,7 @@ from app.api.dependencies import (
     get_current_member,
 )
 from app.core.errors import APIError
+from app.crypto.key_provider import KeyStorageError
 from app.services.authorization import (
     require_team_membership,
 )
@@ -68,6 +69,13 @@ EnrollmentService = Annotated[
 def map_enrollment_error(
     exc: Exception,
 ) -> APIError:
+
+    if isinstance(exc, KeyStorageError):
+        return APIError(
+            "INTERNAL_ERROR",
+            "Enrollment operation failed",
+            500,
+        )
 
     if isinstance(exc, ChallengeExpiredError):
         return APIError(
@@ -148,6 +156,7 @@ def create_challenge(
         )
 
     except (
+        KeyStorageError,
         EnrollmentValidationError,
         ChallengeBindingError,
         DeviceEligibilityError,
@@ -188,6 +197,7 @@ def complete_challenge(
         ) from None
 
     except (
+        KeyStorageError,
         EnrollmentNotFoundError,
         ChallengeBindingError,
         ChallengeExpiredError,

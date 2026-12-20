@@ -1,4 +1,4 @@
-﻿import time
+import time
 
 from uuid import uuid4
 
@@ -18,7 +18,13 @@ from app.crypto.key_encryption import (
     EncryptedKeyMaterial,
     build_key_aad,
 )
-from app.crypto.key_provider import KeyNotFoundError
+from app.crypto.key_provider import (
+    KeyNotFoundError,
+    KeyStorageError,
+)
+from app.crypto.transactional_key_store import (
+    TransactionalKeySessionFactory,
+)
 from app.crypto.signing_key_provider import (
     SigningKeyUnavailableError,
     VALID_KEY_PURPOSES,
@@ -205,7 +211,11 @@ class PersistentEphemeralKeyProvider:
         ):
             raise ValueError("Cannot store expired key")
 
-        self.cleanup_expired()
+        if not isinstance(
+            self.store_backend.session_factory,
+            TransactionalKeySessionFactory,
+        ):
+            self.cleanup_expired()
 
         reference = f"ephemeral:{uuid4()}"
 
@@ -234,8 +244,8 @@ class PersistentEphemeralKeyProvider:
             private_key = X25519PrivateKey.from_private_bytes(raw)
 
         except (KeyEncryptionError, ValueError):
-            raise KeyNotFoundError(
-                "Ephemeral key authentication failed"
+            raise KeyStorageError(
+                "Stored key authentication failed"
             ) from None
 
         if row.expires_at_ms <= self._now_ms():

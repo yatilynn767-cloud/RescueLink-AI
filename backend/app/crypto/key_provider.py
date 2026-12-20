@@ -13,6 +13,10 @@ class KeyNotFoundError(ValueError):
     pass
 
 
+class KeyStorageError(RuntimeError):
+    pass
+
+
 @dataclass(frozen=True, slots=True)
 class EphemeralKeyEntry:
     private_key: X25519PrivateKey = field(repr=False)

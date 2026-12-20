@@ -1,8 +1,9 @@
-﻿# Persistent Key Management
+# Persistent Key Management
 
 ## Implementation Status
 
-Phase 9.5 - Local development and integration validation.
+Phase 9.5 - Persistent key management.
+Phase 9.6 - Additional concurrency and security validation.
 
 ## Architecture
 
@@ -72,14 +73,14 @@ The following validations were reported successful:
 
 ## Remaining Validation and Limitations
 
-- Business transaction failure injection.
-- Concurrent request and database lock ordering tests.
+- Ambiguous transaction commit outcomes after connection loss.
+- Remaining cross-operation concurrency and lock ordering tests.
 - Actual publication worker restart recovery.
 - Container recreation and disaster recovery testing.
-- Distinguish ephemeral key authentication failure from expiry.
+- Signing key failure classification and scheduled ephemeral key cleanup.
 - Master key rotation and secure backup procedures.
 - Production secret management and deployment approval.
-- Persistent-mode CI coverage.
+- Confirm remote CI results for the latest security changes.
 
 Persistent key management is not yet approved for production.
 
@@ -93,3 +94,9 @@ transcripts and offline verification contracts remain unchanged.
 This implementation extends the combined backend foundation
 and device security modules without replacing their public
 API contracts.
+
+
+## Phase 9.6 Security Validation
+
+See [Concurrency and Security Validation](concurrency-security.md)
+for tested scenarios, CI coverage and outstanding security work.

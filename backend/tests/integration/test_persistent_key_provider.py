@@ -1,4 +1,4 @@
-﻿import os
+import os
 import time
 
 from uuid import uuid4
@@ -21,7 +21,10 @@ from app.crypto.persistent_key_provider import (
 from app.crypto.signing_key_provider import (
     SigningKeyUnavailableError,
 )
-from app.crypto.key_provider import KeyNotFoundError
+from app.crypto.key_provider import (
+    KeyNotFoundError,
+    KeyStorageError,
+)
 
 
 @pytest.fixture
@@ -228,7 +231,7 @@ def test_ephemeral_wrong_master_key(context):
         SessionLocal, os.urandom(32)
     )
 
-    with pytest.raises(KeyNotFoundError):
+    with pytest.raises(KeyStorageError):
         wrong.get(reference)
 
 

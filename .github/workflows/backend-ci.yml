@@ -281,6 +281,38 @@ jobs:
               python -m pytest tests/lifecycle/credential_lifecycle_extended.py -v --tb=short -p no:cacheprovider
             '
 
+      - name: Run persistent security concurrency tests
+        run: |
+          for test_file in \
+            tests/lifecycle/enrollment_concurrency.py \
+            tests/lifecycle/distinct_idempotency_concurrency.py \
+            tests/lifecycle/persistent_publication_recovery.py
+          do
+            docker compose --env-file .env.docker \
+              exec -T db psql -U rescuelink_app -d postgres \
+              -v ON_ERROR_STOP=1 \
+              -c "DROP DATABASE rescuelink_test WITH (FORCE);"
+
+            docker compose --env-file .env.docker \
+              exec -T db psql -U rescuelink_app -d postgres \
+              -v ON_ERROR_STOP=1 \
+              -c "CREATE DATABASE rescuelink_test OWNER rescuelink_app;"
+
+            docker compose --env-file .env.docker \
+              exec -T db psql -U rescuelink_app -d rescuelink_test \
+              -v ON_ERROR_STOP=1 \
+              -c "CREATE EXTENSION IF NOT EXISTS postgis;"
+
+            docker compose --env-file .env.docker \
+              run --rm --no-deps \
+              -e APP_ENV=testing \
+              -e DATABASE_NAME=rescuelink_test \
+              -e RESCUELINK_DOCKER_TEST=1 \
+              -e RESCUELINK_PUBLICATION_WORKER_ENABLED=0 \
+              -e RESCUELINK_KEY_STORAGE_MODE=persistent \
+              backend sh -ec "python -m alembic upgrade head && python -m alembic check && python -m pytest $test_file -v -s --tb=short -p no:cacheprovider"
+          done
+
       - name: Show failure logs
         if: failure()
         run: |
