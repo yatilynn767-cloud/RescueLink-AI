@@ -209,6 +209,11 @@ def store_sos_created_event(
         )
 
         db.add(incident)
+
+        # Persist the parent row before inserting its dependent event.
+        # Both records remain in the same database transaction.
+        db.flush()
+
         db.add(event_record)
         db.commit()
 
