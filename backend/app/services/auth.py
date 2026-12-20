@@ -188,12 +188,37 @@ def login_member(
     password: str,
 ) -> TokenResponse:
 
+    normalized_email = email.strip().lower()
+
+    identity = db.execute(
+        select(
+            TeamMember.member_id,
+            TeamMember.team_id,
+        ).where(
+            TeamMember.email == normalized_email
+        )
+    ).one_or_none()
+
+    if identity is None:
+        verify_password(password, DUMMY_PASSWORD_HASH)
+        raise invalid_credentials()
+
+    team = db.scalar(
+        select(RescueTeam)
+        .where(
+            RescueTeam.team_id == identity.team_id
+        )
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+
     member = db.scalar(
         select(TeamMember)
         .where(
-            TeamMember.email == email.strip().lower()
+            TeamMember.member_id == identity.member_id
         )
         .with_for_update()
+        .execution_options(populate_existing=True)
     )
 
     password_valid = verify_password(
@@ -207,19 +232,9 @@ def login_member(
         member is None
         or not password_valid
         or not member.is_active
-    ):
-        raise invalid_credentials()
-
-    team = db.scalar(
-        select(RescueTeam)
-        .where(
-            RescueTeam.team_id == member.team_id
-        )
-        .with_for_update()
-    )
-
-    if (
-        team is None
+        or member.email != normalized_email
+        or member.team_id != identity.team_id
+        or team is None
         or team.access_status != "active"
     ):
         raise invalid_credentials()
